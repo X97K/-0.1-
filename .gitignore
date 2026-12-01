@@ -44,3 +44,9 @@ Content/BP_Player/动画/Frank_RPG_Fighter/
 # ===== 第三方编辑器插件与配置 =====
 Plugins/TAPython/
 TA/
+
+# ===== 截图工具临时目录 =====
+.screenshots/
+
+# ===== 演示视频（已上传 B 站，本地保留，不走 Git）=====
+docs/图片和附件/*.mp4
