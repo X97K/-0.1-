@@ -27,7 +27,7 @@
 - Unreal Engine **5.3**
 - Visual Studio **2022**（C++ 编译）
 - 语言：C++17 + 蓝图 + UMG
-- 版本管理：Git（本地）
+- 版本管理：Git（GitHub 私有仓库：https://github.com/X97K/-0.1-）
 
 **项目技术线包含的插件**（见 `My_Awaking_Game.uproject`）
 | 插件 | 用途 |
@@ -113,13 +113,25 @@ docs/                # 设计与接线文档（见第 13 节索引）
 | `UMyProgressionSubsystem` | 等级经验、称号、学院积分 | `AddExperience` / `UnlockTitle` / `AddAcademyPoints` |
 | `UMySaveSubsystem` | 打包 / 写盘 / 读档 | `SaveToSlot` / `LoadFromSlot` |
 
-**战斗与 AI（C++）**
-- 玩家：`AMyPlayerBase`（ASC、AttributeSet、受击、回蓝、大招解锁）
-- 敌人：`AMyMonsterCharacter`、`AMyBossCharacter`
-- 技能：`MyGameplayAbility` 基类 + `MyBasicAttackAbility` / `MySharedAttackAbility` / `MyTalentAbilities` / `MyUltimateAbility` / Boss 技能族
-- 伤害：`ExecCalc_Damage`；属性：`PlayerAbilitySystemAttributeSet`
-- AI：`BTTask_MonsterMelee`、`BTTask_BossMelee`、`BTTask_BossCastSkill`、`BTService_BossPhase`
-- 交互：`AMyPickupActor`、`AMyQuestTriggerActor`
+**玩家 GAS 技能系统（C++）**
+- 属性：`PlayerAbilitySystemAttributeSet`（生命 / 法力 / 攻击 / 防御 / 攻速，带上下限夹取）
+- 技能基类：`MyGameplayAbility`（InstancedPerActor、LocalOnly、统一流程、`State.Ability.Activating` 互斥）
+- 技能族：`MyBasicAttackAbility`（普攻）、`MySharedAttackAbility`（职业通用）、`MyTalentAbilities`（6 元素）、`MyUltimateAbility`（大招）
+- 输入槽：`Input.Attack` / `Input.Skill.Shared` / `Input.Skill.Talent` / `Input.Skill.Ultimate`
+- 授予：`GiveAbilityWithInputTag`；天赋 / 职业从 GameInstance 读；大招 `TryGrantUltimate`（体验阶段豁免等级，默认 3 境 1 阶）
+- 伤害：`GE_Damage` + `ExecCalc_Damage`（攻击 × 倍率 × 减伤 + 固定，最终取整）
+- 效果：`GE_Cooldown` / `GE_Buff` / `GE_DebuffRoot` / `GE_DebuffAttackSpeed` / `GE_DamageOverTime` / `GE_BuffIgnoreDefense` / `GE_BossEnrage`
+- 标签：全部原生标签只在 `MyGameplayTags.h` 声明，禁止在蓝图或业务里手写字符串
+
+**怪物与 Boss AI（行为树）**
+- 怪物：`AMyMonsterCharacter` + `BT_Monster`；黑板键 `TargetActor` / `bIsDead` / `DistanceToTarget` / `bInChaseRange`；C++ 每 0.5 秒刷新目标；死亡自动 `ReportKill`
+- Boss：`AMyBossCharacter` + `BT_Boss`；`BTService_BossPhase` 每 0.25 秒刷新阶段 / 距离 / 射程；`BTTask_BossCastSkill` / `BTTask_BossMelee`
+- Boss 招式：`PhaseAbilitySlots` 数组（技能类 + `UnlockPhase`），加招式不改行为树
+- 巡逻 / 追击：必须铺 NavMesh；`MoveTo.AcceptableRadius < AttackRange`；`Observer Aborts = Both` 才能被打断
+- 死亡气息：只挂 `TargetPlayerIndex`（默认 0 号玩家）
+
+**交互（C++）**
+- `AMyPickupActor`、`AMyQuestTriggerActor`
 
 **流程阶段 `EMyFlowStage`**（`MyFlowTypes.h`）
 ```
@@ -298,6 +310,11 @@ Register → Experience → FormalAwakening → QuestRunning → Academy → Are
 2. `DT_QuestCatalog` 加一行（行名 = 任务 ID）
 3. 世界放 `BP_QuestTrigger`（接任务）或 `AMyPickupActor`（收集物）
 4. 结果面板不需要改，`W_CollectResult` 会自动接
+
+**提交与备份**
+1. `git add -A`
+2. `git commit -m "feat: 说明"`（类型：`feat` / `fix` / `docs` / `chore`）
+3. `git push`
 
 ---
 

@@ -111,7 +111,7 @@ flowchart TD
 | IDE | Visual Studio **2022**（安装「使用 C++ 的游戏开发」工作负载） |
 | 系统 | Windows 10 / 11 64 位 |
 | 磁盘 | 建议预留 50 GB 以上（引擎 + 素材包） |
-| 版本管理 | Git（可选） |
+| 版本管理 | Git（GitHub 私有仓库：https://github.com/X97K/-0.1-） |
 
 ---
 
@@ -120,10 +120,11 @@ flowchart TD
 ### 1. 获取代码
 
 ```bash
-git clone <你的仓库地址>
-cd My_Awaking_Game
+git clone https://github.com/X97K/-0.1-.git
+cd -0.1-
 ```
 
+> 仓库只包含代码、蓝图、数据表、地图与文档；第三方素材（`Brushify`、`Frank_RPG_*` 等）未入库，需要从 Fab / 商店重新下载后放回 `Content/`。
 > 本地项目也可直接拷贝整个目录，不需要 Git。
 
 ### 2. 生成工程文件
@@ -213,6 +214,45 @@ flowchart LR
 ```
 
 > 详细架构、命名规范、编码约定与联机预留点，见 [AGENTS.md](AGENTS.md) 与 [AGENTS专业版.md](AGENTS专业版.md)。
+
+---
+
+## 战斗与 AI 概览
+
+### 玩家 GAS 技能系统
+
+| 层 | 内容 |
+|---|---|
+| 属性 | `PlayerAbilitySystemAttributeSet`：生命 / 法力 / 攻击 / 防御 / 攻速，带上下限夹取 |
+| 技能基类 | `MyGameplayAbility`：统一「激活 → 扣蓝 → 冷却 → 播蒙太奇 → 结算 → 结束」流程 |
+| 技能族 | 普攻 `MyBasicAttackAbility`、职业通用 `MySharedAttackAbility`、天赋 `MyTalentAbilities`（6 元素）、大招 `MyUltimateAbility` |
+| 输入槽 | `Input.Attack` / `Input.Skill.Shared` / `Input.Skill.Talent` / `Input.Skill.Ultimate` |
+| 授予 | `GiveAbilityWithInputTag`；天赋 / 职业从 GameInstance 读取；大招默认 3 境 1 阶解锁，体验阶段豁免 |
+| 伤害 | `GE_Damage` + `ExecCalc_Damage`：攻击 × 倍率 × 防御减伤 + 固定伤害，最终四舍五入取整 |
+| 效果族 | `GE_Cooldown`、`GE_Buff`、`GE_DebuffRoot`、`GE_DebuffAttackSpeed`、`GE_DamageOverTime`、`GE_BuffIgnoreDefense` 等 |
+| 配置 | `DT_TalentAbility`（天赋 → 技能类）、[技能数值总览](docs/技能数值总览.md) |
+
+技能互斥靠 `State.Ability.Activating` 标签：技能运行期间不能再次激活，这一条在基类统一处理，不用每个技能单独配。
+
+### 怪物与 Boss AI
+
+**怪物（`AMyMonsterCharacter` + `BT_Monster`）**
+
+- `BP_Monster` 是母版，`BP_Monster_A/B`、`BP_Monster_ExamA/B` 只改 Mesh 和三项数值
+- 行为树：巡逻 → 发现玩家 → 追击 → 近战
+- 黑板键：`TargetActor`、`bIsDead`、`DistanceToTarget`、`bInChaseRange`
+- C++ 每 0.5 秒把 0 号玩家写进 `TargetActor`
+- 死亡 → `HandleDeath` → 自动 `ReportKill(1)`
+- 依赖 NavMesh；`MoveTo` 的 `AcceptableRadius` 必须小于攻击距离
+
+**Boss（`AMyBossCharacter` + `BT_Boss`）**
+
+- 固定炮台型：站在远处按阶段放招
+- 行为树：`BTService_BossPhase` 每 0.25 秒刷新目标 / 距离 / 阶段 / 是否在射程；`BTTask_BossCastSkill` 放招；`BTTask_BossMelee` 近战
+- 阶段血线：默认 1500 / 800（`BP_Boss` Class Defaults 可改）
+- 招式表 `PhaseAbilitySlots`：一阶段加速死亡气息、二阶段死亡沼泽、三阶段死亡凝视；加招式 = 数组加一项
+- 狂暴：半血触发 `GE_BossEnrage`（攻速 ×2 + `State.Boss.Enraged`）
+- 死亡气息：挂 180 秒，只作用于 0 号玩家（`TargetPlayerIndex`）
 
 ---
 
@@ -345,6 +385,7 @@ RunUAT.bat BuildCookRun -project="C:/UE_Projects/My_Awaking_Game/My_Awaking_Game
 2. 分支命名：`feature/xxx`、`fix/xxx`
 3. 提交信息：`feat: ...`、`fix: ...`、`docs: ...`
 4. 提交前确认 C++ 编译通过，蓝图无编译错误
+5. 提交并推送：`git add -A` → `git commit -m "类型: 说明"` → `git push`
 
 ---
 

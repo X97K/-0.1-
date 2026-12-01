@@ -17,7 +17,7 @@
 | 引擎版本 | Unreal Engine 5.3 |
 | 集成开发环境 | Visual Studio 2022 |
 | 语言 | C++17 / 蓝图（Blueprint）/ UMG |
-| 版本管理 | Git（本地） |
+| 版本管理 | Git（私有 GitHub：https://github.com/X97K/-0.1-） |
 
 **设计目标**：每个 Gameplay 循环阶段必须可独立演示、可独立拆除，因此系统之间通过子系统（Subsystem）+ 数据表（DataTable）解耦，禁止硬编码交叉调用。
 
@@ -119,17 +119,29 @@ Register → Experience → FormalAwakening → QuestRunning → Academy → Are
 - 枚举值**只允许追加（Append）**，禁止插入（Insert）——uint8 持久化会导致旧档错位
 - 进图 UI 路由由 `W_HUD.ApplyFlowStage` + `DT_HudPolicy` 统一裁决，禁止在业务节点散落阶段判断
 
-### 5.3 战斗与 GAS
-- 玩家：`AMyPlayerBase`（ASC、属性集、受击、回蓝、大招解锁）
-- 敌人：`AMyMonsterCharacter`、`AMyBossCharacter`
-- 技能：`MyGameplayAbility` 基类 + `MyBasicAttackAbility` / `MySharedAttackAbility` / `MyTalentAbilities` / `MyUltimateAbility` / Boss 技能族
-- 伤害管线：`ExecCalc_Damage`
-- 属性：`PlayerAbilitySystemAttributeSet`
+### 5.3 战斗与 GAS（玩家）
 
-### 5.4 AI
-- 行为树任务（BTTask）：`BTTask_MonsterMelee`、`BTTask_BossMelee`、`BTTask_BossCastSkill`
-- 服务节点（Service）：`BTService_BossPhase`
-- 依赖导航网格（NavMesh）；`BTTask_MoveTo.AcceptableRadius` 必须小于攻击距离
+| 层 | 实现 |
+|---|---|
+| AttributeSet | `PlayerAbilitySystemAttributeSet`：Health / Mana / Attack / Defense / AttackSpeed，`PreAttributeChange` 夹取 |
+| Ability 基类 | `UMyGameplayAbility`：InstancedPerActor + LocalOnly + 统一流程（激活 → 消耗 → 冷却 → Montage → 结算 → 结束） |
+| Ability 族 | `MyBasicAttackAbility` / `MySharedAttackAbility` / `MyTalentAbilities`（6 元素）/ `MyUltimateAbility` / Boss Ability Family |
+| Input Tags | `Input.Attack` / `Input.Skill.Shared` / `Input.Skill.Talent` / `Input.Skill.Ultimate` |
+| Grant | `GiveAbilityWithInputTag`；Talent / Class 来自 GameInstance；Ultimate 由 `TryGrantUltimate` 按 Realm / Stage 解锁（Experience 阶段豁免） |
+| Damage | `GE_Damage` → `ExecCalc_Damage`：`Attack × Multiplier × Mitigation + FlatDamage`，输出前 `RoundToFloat` |
+| Effects | `GE_Cooldown` / `GE_Buff` / `GE_DebuffRoot` / `GE_DebuffAttackSpeed` / `GE_DamageOverTime` / `GE_BuffIgnoreDefense` / `GE_BossEnrage` / `GE_DeathAura` |
+| Tag 字典 | 所有 Native GameplayTag 仅在 `MyGameplayTags.h` 声明 |
+
+### 5.4 AI（怪物 / Boss）
+
+| 对象 | 资产 | 说明 |
+|---|---|---|
+| 怪物 | `AMyMonsterCharacter` + `BT_Monster` | 巡逻 → 追击 → 近战；黑板 `TargetActor` / `bIsDead` / `DistanceToTarget` / `bInChaseRange`；0.5s 刷新目标；死亡 `HandleDeath → ReportKill` |
+| Boss | `AMyBossCharacter` + `BT_Boss` | 固定炮台；`BTService_BossPhase` 0.25s 刷新 Target / Distance / Phase / bInRange；`BTTask_BossCastSkill` 放招；`BTTask_BossMelee` 近战 |
+| Boss 招式 | `PhaseAbilitySlots` | 数组项 = `AbilityClass` + `UnlockPhase`；加招不改 BT |
+| 阶段 | `Phase2HealthThreshold` / `Phase3HealthThreshold` | 默认 1500 / 800；狂暴 50% 血触发 `GE_BossEnrage` |
+| 死亡气息 | `GE_DeathAura` | 180 秒；仅挂 `TargetPlayerIndex`（默认 0 号玩家） |
+| 约束 | NavMesh / AcceptableRadius / Observer Aborts | 巡逻要 NavMesh；`AcceptableRadius < AttackRange`；打断巡逻需 `Observer Aborts = Both` |
 
 ### 5.5 交互
 - `AMyPickupActor`：基于重叠（Overlap）的拾取，可上报任务进度
@@ -372,6 +384,12 @@ Register → Experience → FormalAwakening → QuestRunning → Academy → Are
 3. 委托绑定无空访问，数据变更 UI 实时刷新
 4. 存档后重启 / 跨关卡，数据一致
 5. 联机预留点（第 12 节）未被破坏
+
+**版本管理（GitHub Private）**
+
+- Remote：`https://github.com/X97K/-0.1-`，分支 `main`
+- 提交规范：`feat:` / `fix:` / `docs:` / `chore:`
+- 未入库：`Intermediate`、`Saved`、`Binaries`、`.vs`、第三方素材、超过 100 MB 的压缩包
 
 ---
 
