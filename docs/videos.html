@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>元素世界 0.1 · 演示视频</title>
+<style>
+  :root{
+    --bg:#0b0d14; --panel:#141826; --panel-2:#1a2033; --line:#262d42;
+    --text:#e8ecf6; --muted:#8b95ad; --accent:#7c5cff; --accent-2:#39d0ff;
+    --tag-exp:#4aa8ff; --tag-exam:#ff9f43; --tag-academy:#3ddc97; --tag-all:#b07cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1c1740 0%, transparent 60%),
+               radial-gradient(900px 500px at 100% 0%, #10263a 0%, transparent 55%),
+               var(--bg);
+    color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    min-height:100vh; padding:56px 24px 80px;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header{margin-bottom:44px}
+  .kicker{
+    display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--accent-2);
+    border:1px solid rgba(57,208,255,.35);border-radius:999px;padding:6px 14px;margin-bottom:18px;
+  }
+  h1{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:.02em;
+     background:linear-gradient(100deg,#fff 10%,#b9a6ff 60%,#6fd8ff 100%);
+     -webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25}
+  .sub{margin-top:14px;color:var(--muted);font-size:15px;line-height:1.8;max-width:720px}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{font-size:12.5px;color:#c6cde0;background:var(--panel);border:1px solid var(--line);
+        border-radius:8px;padding:6px 12px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+    border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    display:flex;flex-direction:column;transition:transform .18s ease,border-color .18s ease;
+  }
+  .card:hover{transform:translateY(-3px);border-color:#3a4568}
+  .card-head{padding:18px 20px 12px;display:flex;align-items:flex-start;gap:12px}
+  .num{
+    flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--accent),#4a7bff);
+    box-shadow:0 6px 18px rgba(124,92,255,.35);
+  }
+  .titles{min-width:0}
+  .titles h2{font-size:16.5px;font-weight:700;line-height:1.4}
+  .tag{display:inline-block;margin-top:7px;font-size:11.5px;padding:3px 9px;border-radius:999px;
+       border:1px solid currentColor;opacity:.95}
+  .tag.exp{color:var(--tag-exp)} .tag.exam{color:var(--tag-exam)}
+  .tag.academy{color:var(--tag-academy)} .tag.all{color:var(--tag-all)}
+  .desc{padding:0 20px 16px;color:var(--muted);font-size:13.5px;line-height:1.75}
+  .player{position:relative;aspect-ratio:16/9;background:#080a10;border-top:1px solid var(--line)}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .placeholder{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;color:#5d6884;font-size:13px;text-align:center;padding:16px;
+  }
+  .placeholder .dot{width:44px;height:44px;border-radius:50%;border:1px dashed #3a4568;
+    display:flex;align-items:center;justify-content:center;font-size:18px;color:#4d5875}
+  footer{margin-top:54px;padding-top:26px;border-top:1px solid var(--line);
+         display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+  footer a{color:#9fb2ff;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .note{margin-top:18px;font-size:12.5px;color:#6b7691;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kicker">MY AWAKING GAME · DEMO</span>
+    <h1>元素世界 0.1 · 演示视频</h1>
+    <p class="sub">
+      基于 Unreal Engine 5.3 的都市异能 / 玄幻修仙单机原型。
+      以下按流程顺序展示：体验觉醒 → 正式觉醒 → 大考 → 学府检测 → 收集任务。
+    </p>
+    <div class="meta">
+      <span class="chip">UE 5.3</span>
+      <span class="chip">C++ + Blueprint</span>
+      <span class="chip">GAS 战斗</span>
+      <span class="chip">单机垂直切片</span>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <p class="note">
+    说明：演示视频托管在 B 站，页面仅做展示入口。视频X 为未完整完成的无天赋成长线路，仅作过程记录。
+  </p>
+
+  <footer>
+    <span>© 2026 My_Awaking_Game · 单机原型演示</span>
+    <span>
+      <a href="https://github.com/X97K/-0.1-">GitHub 仓库</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+  // B 站 BV 号已接入；以后替换视频只需改这里的 bvid
+  const videos = [
+    {
+      id: 1, tag: "体验阶段", tagClass: "exp",
+      title: "体验觉醒 · 体验战斗（上）",
+      desc: "体验觉醒与体验战斗界面。视频截止到 23 秒为体验阶段，23~30 秒为阶段结束流程。",
+      bvid: "BV1qz1Yz9Evs"
+    },
+    {
+      id: 2, tag: "体验阶段", tagClass: "exp",
+      title: "体验觉醒 → 体验战斗",
+      desc: "完整走一遍体验觉醒到体验战斗的流程，不包含「重新觉醒」分支。",
+      bvid: "BV1qz1Yz9EEZ"
+    },
+    {
+      id: 3, tag: "体验阶段", tagClass: "exp",
+      title: "体验觉醒 → 体验战斗（含重新觉醒）",
+      desc: "同上流程，额外演示「重新觉醒」：重置天赋、职业与属性后重新进入觉醒。",
+      bvid: "BV1qz1Yz9Eku"
+    },
+    {
+      id: 4, tag: "大考阶段", tagClass: "exam",
+      title: "正式觉醒 → 大考（死亡结算）",
+      desc: "正式觉醒后进入大考。演示角色被打到斩杀线后自动弹出考核结果页面。",
+      bvid: "BV1qz1Yz9E9f"
+    },
+    {
+      id: 5, tag: "大考阶段", tagClass: "exam",
+      title: "正式觉醒 → 大考（提前结束）",
+      desc: "正式觉醒后进入大考。不触发死亡，由玩家主动提前结束大考并进入学府选择。",
+      bvid: "BV1qz1Yz9E7q"
+    },
+    {
+      id: 6, tag: "学府阶段", tagClass: "academy",
+      title: "学府检测 · 收集任务",
+      desc: "在学府管家接取学府检测任务后才能进入对应关卡；演示检测战斗与一次收集任务流程。",
+      bvid: "BV1qz1Yz9E74"
+    },
+    {
+      id: 7, tag: "综合演示", tagClass: "all",
+      title: "技能演示与数值整数化",
+      desc: "包含技能说明，以及伤害、四维属性显示调整为整数后的效果对比。",
+      bvid: "BV1qz1Yz9EEP"
+    },
+    {
+      id: "X", tag: "补充片段", tagClass: "all",
+      title: "无天赋成长线路（未完成）",
+      desc: "另一条成长线路：无天赋觉醒。因时间关系，该类角色的成长系统尚未完整完成，仅作过程记录。",
+      bvid: "BV1qz1Yz9EYY"
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = videos.map(v => {
+    const player = v.bvid
+      ? `<iframe src="https://player.bilibili.com/player.html?bvid=${v.bvid}&page=1&autoplay=0"
+                 scrolling="no" frameborder="no" framespacing="0" allowfullscreen="true"
+                 allow="autoplay; fullscreen; picture-in-picture"></iframe>`
+      : `<div class="placeholder"><span class="dot">▶</span><span>视频待接入 B 站</span></div>`;
+    return `
+      <article class="card">
+        <div class="card-head">
+          <div class="num">${v.id}</div>
+          <div class="titles">
+            <h2>视频${v.id}：${v.title}</h2>
+            <span class="tag ${v.tagClass}">${v.tag}</span>
+          </div>
+        </div>
+        <p class="desc">${v.desc}</p>
+        <div class="player">${player}</div>
+      </article>`;
+  }).join("");
+</script>
+</body>
+</html>
